@@ -1,0 +1,104 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Sales Report — DairyFlow{% endblock %}
+{% block page_title %}Sales Report{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Sales Report</h1>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-outline">← Reports</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <input type="date" name="start_date" class="form-control" value="{{ start_date }}" style="max-width:160px;">
+            <span style="color:var(--gray-400);">to</span>
+            <input type="date" name="end_date" class="form-control" value="{{ end_date }}" style="max-width:160px;">
+            <select name="product_id" class="form-control" style="max-width:160px;">
+                <option value="">All Products</option>
+                {% for p in products %}
+                <option value="{{ p.id }}" {% if selected_product == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="category_id" class="form-control" style="max-width:160px;">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if selected_category == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="customer_id" class="form-control" style="max-width:160px;">
+                <option value="">All Customers</option>
+                {% for c in customers %}
+                <option value="{{ c.id }}" {% if selected_customer == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+            {% if sales %}
+            <a href="?{{ request.query_string.decode() }}&export=csv" class="btn btn-outline btn-sm">📥 CSV</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% if sales %}
+<div class="kpi-grid" style="margin-bottom: 1.5rem;">
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Total Sales</div>
+        <div style="font-size:1.5rem; font-weight:700;">{{ sales | length }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Revenue</div>
+        <div style="font-size:1.5rem; font-weight:700;">₹{{ "%.2f"|format(sales | sum(attribute='total_amount')) }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Tax Collected</div>
+        <div style="font-size:1.5rem; font-weight:700;">₹{{ "%.2f"|format(sales | sum(attribute='tax_amount')) }}</div>
+    </div></div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Subtotal</th>
+                        <th>Tax</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td><a href="{{ url_for('sales.view', id=sale.id) }}"><strong>{{ sale.invoice_number }}</strong></a></td>
+                        <td>{{ sale.sale_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ sale.customer.name if sale.customer else 'Walk-in' }}</td>
+                        <td>{{ sale.items | length }}</td>
+                        <td>₹{{ "%.2f"|format(sale.subtotal) }}</td>
+                        <td>₹{{ "%.2f"|format(sale.tax_amount) }}</td>
+                        <td><strong>₹{{ "%.2f"|format(sale.total_amount) }}</strong></td>
+                        <td>
+                            {% if sale.payment_status.value == 'paid' %}
+                            <span class="badge badge-success">Paid</span>
+                            {% elif sale.payment_status.value == 'partial' %}
+                            <span class="badge badge-warning">Partial</span>
+                            {% else %}
+                            <span class="badge badge-danger">Unpaid</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📊</div><p>No sales found for the selected filters.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

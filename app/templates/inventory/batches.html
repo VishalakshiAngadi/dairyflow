@@ -1,0 +1,62 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Batches — DairyFlow{% endblock %}
+{% block page_title %}Product Batches{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Batches</h1>
+    <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">← Back to Inventory</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Batch #</th>
+                        <th>Product</th>
+                        <th>Original Qty</th>
+                        <th>Remaining</th>
+                        <th>Mfg Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for batch in batches.items %}
+                    <tr>
+                        <td><strong>{{ batch.batch_number }}</strong></td>
+                        <td>{{ batch.product.name }}</td>
+                        <td>{{ "%.3f"|format(batch.quantity) }}</td>
+                        <td>{{ "%.3f"|format(batch.remaining_quantity) }}</td>
+                        <td>{{ batch.manufacturing_date.strftime('%d-%m-%Y') if batch.manufacturing_date else '—' }}</td>
+                        <td>{{ batch.expiry_date.strftime('%d-%m-%Y') if batch.expiry_date else '—' }}</td>
+                        <td>
+                            {% if batch.is_expired %}
+                            <span class="badge badge-danger">Expired</span>
+                            {% elif batch.days_until_expiry is not none and batch.days_until_expiry <= 7 %}
+                            <span class="badge badge-warning">Expiring Soon ({{ batch.days_until_expiry }}d)</span>
+                            {% elif batch.remaining_quantity <= 0 %}
+                            <span class="badge badge-secondary">Depleted</span>
+                            {% else %}
+                            <span class="badge badge-success">Active</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📦</div><p>No batches recorded yet.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if batches.pages > 1 %}
+        <div class="pagination">
+            {% if batches.has_prev %}<a href="?page={{ batches.page - 1 }}">← Prev</a>{% endif %}
+            {% for p in batches.iter_pages() %}{% if p %}<a href="?page={{ p }}" class="{% if p == batches.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if batches.has_next %}<a href="?page={{ batches.page + 1 }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

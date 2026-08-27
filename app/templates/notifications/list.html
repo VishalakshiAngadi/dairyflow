@@ -1,0 +1,73 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Notifications — DairyFlow{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Notifications</h1>
+    {% if notifications.items %}
+    <form method="POST" action="{{ url_for('notifications.mark_all_read') }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline">✓ Mark All Read</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% for notif in notifications.items %}
+        <div style="display:flex; gap:1rem; padding: 1rem 0; border-bottom: 1px solid var(--gray-100); {% if not notif.is_read %}background: var(--gray-50); margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; border-radius: 6px;{% endif %}">
+            <div style="flex-shrink:0; font-size: 1.3rem;">
+                {% if notif.notification_type.value == 'low_stock' %}
+                📦
+                {% elif notif.notification_type.value == 'expiring_batch' %}
+                ⏰
+                {% elif notif.notification_type.value == 'outstanding_customer' %}
+                💰
+                {% elif notif.notification_type.value == 'outstanding_supplier' %}
+                🧾
+                {% elif notif.notification_type.value == 'sales_drop' %}
+                📉
+                {% else %}
+                🔔
+                {% endif %}
+            </div>
+            <div style="flex:1;">
+                <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom: 0.25rem;">
+                    <strong style="font-size: 0.95rem;">{{ notif.title }}</strong>
+                    {% if not notif.is_read %}
+                    <span class="badge badge-primary" style="font-size: 0.6rem;">New</span>
+                    {% endif %}
+                </div>
+                <p style="margin: 0; color: var(--gray-500); font-size: 0.88rem; line-height: 1.4;">{{ notif.message }}</p>
+                <div style="margin-top: 0.35rem; font-size: 0.75rem; color: var(--gray-400);">
+                    {{ notif.created_at.strftime('%d-%m-%Y %H:%M') }}
+                    <span class="badge badge-secondary" style="font-size: 0.6rem; margin-left: 0.5rem;">{{ notif.notification_type.value | replace('_', ' ') | title }}</span>
+                </div>
+            </div>
+            {% if not notif.is_read %}
+            <div style="flex-shrink:0; display:flex; align-items:center;">
+                <form method="POST" action="{{ url_for('notifications.mark_read', id=notif.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline btn-sm" title="Mark as read" style="font-size:0.75rem;">✓ Read</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🔔</div>
+            <p>No notifications.</p>
+        </div>
+        {% endfor %}
+
+        {% if notifications.pages > 1 %}
+        <div class="pagination" style="margin-top: 1rem;">
+            {% if notifications.has_prev %}<a href="?page={{ notifications.page - 1 }}">← Prev</a>{% endif %}
+            {% for p in notifications.iter_pages() %}{% if p %}<a href="?page={{ p }}" class="{% if p == notifications.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if notifications.has_next %}<a href="?page={{ notifications.page + 1 }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

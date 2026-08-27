@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}DairyFlow — Simple Dairy Management for Smarter Businesses{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block body %}
+<!-- Navigation -->
+<nav class="landing-nav">
+    <a href="/" class="nav-brand">
+        <div class="brand-icon">🥛</div>
+        DairyFlow
+    </a>
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#products">Products</a>
+        <a href="#why">Why DairyFlow</a>
+        <a href="{{ url_for('auth.login_page') }}" class="nav-cta">Sign In →</a>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">🇮🇳 Made for Indian Dairy Businesses</div>
+        <h1>Simple dairy management for <span>smarter businesses</span></h1>
+        <p>DairyFlow helps dairy farms, milk shops, distributors and retailers manage sales, inventory, purchases, customers and financial reports — all in one place.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('auth.login_page') }}" class="hero-btn-primary">Start Managing Your Dairy →</a>
+            <a href="#features" class="hero-btn-secondary">See Features</a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section section-alt" id="features">
+    <div class="section-header">
+        <span class="section-label">Features</span>
+        <h2>Everything your dairy business needs</h2>
+        <p>From milk sales to financial reports, DairyFlow gives you complete control over your dairy operations.</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Smart Dashboard</h3>
+            <p>Real-time analytics with daily sales, expenses, profit and inventory insights at a glance.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🛒</div>
+            <h3>Sales Management</h3>
+            <p>Create invoices, track payments, manage customers and process multiple dairy product sales.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📦</div>
+            <h3>Inventory Tracking</h3>
+            <p>Monitor stock levels, track batch expiry dates and get low-stock alerts for perishable products.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🧾</div>
+            <h3>GST & Tax Reports</h3>
+            <p>Configurable GST rates, automatic tax calculations and detailed tax summary reports.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Profit & Loss</h3>
+            <p>Proper accounting with Revenue, COGS and Operating Expenses to calculate actual net profit.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>Multi-User Access</h3>
+            <p>Role-based access control — Owner, Admin, Manager, Sales Staff and Inventory Staff roles.</p>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section" id="how-it-works">
+    <div class="section-header">
+        <span class="section-label">How It Works</span>
+        <h2>Get started in minutes</h2>
+        <p>Setting up DairyFlow for your dairy business is quick and simple.</p>
+    </div>
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Sign In</h3>
+            <p>Sign in securely with your Google account. No passwords to remember.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Create Business</h3>
+            <p>Set up your dairy business with a name, type and contact details.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Add Products</h3>
+            <p>Add your dairy products — milk, paneer, ghee, butter, curd and more.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">4</div>
+            <h3>Start Managing</h3>
+            <p>Record sales, purchases, track inventory and view financial reports.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Product Categories -->
+<section class="section section-alt" id="products">
+    <div class="section-header">
+        <span class="section-label">Product Categories</span>
+        <h2>Manage all your dairy products</h2>
+        <p>Pre-configured categories for every dairy product, plus the ability to create custom ones.</p>
+    </div>
+    <div class="categories-grid">
+        <div class="category-card">
+            <div class="category-icon">🥛</div>
+            <h4>Milk</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🧀</div>
+            <h4>Paneer</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🧈</div>
+            <h4>Butter</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🫕</div>
+            <h4>Ghee</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🥣</div>
+            <h4>Curd</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🧀</div>
+            <h4>Cheese</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🥤</div>
+            <h4>Flavoured Milk</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🥛</div>
+            <h4>Buttermilk</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">🍦</div>
+            <h4>Cream</h4>
+        </div>
+        <div class="category-card">
+            <div class="category-icon">➕</div>
+            <h4>Custom</h4>
+        </div>
+    </div>
+</section>
+
+<!-- Why DairyFlow -->
+<section class="section" id="why">
+    <div class="section-header">
+        <span class="section-label">Why DairyFlow</span>
+        <h2>Built specifically for Indian dairy businesses</h2>
+        <p>DairyFlow understands the Indian dairy industry — from ₹ currency and GST to batch expiry tracking.</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🇮🇳</div>
+            <h3>Indian Currency & GST</h3>
+            <p>₹ Rupee formatting, Indian numbering system and configurable GST tax rates (0%, 5%, 12%, 18%, 28%).</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure & Private</h3>
+            <p>Your data is completely isolated. Other businesses on DairyFlow can never see your information.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Works Everywhere</h3>
+            <p>Use DairyFlow on desktop, tablet or mobile — fully responsive design for any screen size.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <h2>Ready to streamline your dairy business?</h2>
+    <p>Join DairyFlow today and take control of your sales, inventory and finances.</p>
+    <a href="{{ url_for('auth.login_page') }}" class="cta-btn">Start Managing Your Dairy →</a>
+</section>
+
+<!-- Footer -->
+<footer class="landing-footer">
+    <p>© {{ "now" | string | truncate(4, true, '') }} DairyFlow. All rights reserved. Made with 🤍 for Indian dairy businesses.</p>
+</footer>
+{% endblock %}

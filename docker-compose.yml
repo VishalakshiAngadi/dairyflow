@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dairyflow:latest
+    container_name: dairyflow_app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-change-this-to-a-secure-random-key-in-production}
+      - DATABASE_URL=postgresql://dairyuser:dairypassword@db:5432/dairyflow
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - OAUTH_REDIRECT_URI=${OAUTH_REDIRECT_URI:-http://localhost:5000/auth/google/callback}
+      - PORT=5000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - dairyflow_net
+
+  db:
+    image: postgres:16-alpine
+    container_name: dairyflow_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dairyuser
+      POSTGRES_PASSWORD: dairypassword
+      POSTGRES_DB: dairyflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dairyuser -d dairyflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dairyflow_net
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  dairyflow_net:
+    driver: bridge

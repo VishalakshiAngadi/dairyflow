@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="app-layout">
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🥛</div>
+            <span class="brand-text">DairyFlow</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+
+            <div class="nav-section">Business</div>
+            <a href="{{ url_for('sales.index') }}" class="nav-item {% if request.blueprint == 'sales' %}active{% endif %}">
+                <span class="nav-icon">🛒</span> Sales
+            </a>
+            <a href="{{ url_for('products.index') }}" class="nav-item {% if request.blueprint == 'products' %}active{% endif %}">
+                <span class="nav-icon">📦</span> Products
+            </a>
+            <a href="{{ url_for('inventory.index') }}" class="nav-item {% if request.blueprint == 'inventory' %}active{% endif %}">
+                <span class="nav-icon">🏪</span> Inventory
+            </a>
+            <a href="{{ url_for('purchases.index') }}" class="nav-item {% if request.blueprint == 'purchases' %}active{% endif %}">
+                <span class="nav-icon">🧾</span> Purchases
+            </a>
+
+            <div class="nav-section">Contacts</div>
+            <a href="{{ url_for('suppliers.index') }}" class="nav-item {% if request.blueprint == 'suppliers' %}active{% endif %}">
+                <span class="nav-icon">🚛</span> Suppliers
+            </a>
+            <a href="{{ url_for('customers.index') }}" class="nav-item {% if request.blueprint == 'customers' %}active{% endif %}">
+                <span class="nav-icon">👥</span> Customers
+            </a>
+
+            <div class="nav-section">Finance</div>
+            <a href="{{ url_for('expenses.index') }}" class="nav-item {% if request.blueprint == 'expenses' %}active{% endif %}">
+                <span class="nav-icon">💸</span> Expenses
+            </a>
+            <a href="{{ url_for('taxes.index') }}" class="nav-item {% if request.blueprint == 'taxes' %}active{% endif %}">
+                <span class="nav-icon">🧮</span> Taxes
+            </a>
+            <a href="{{ url_for('reports.index') }}" class="nav-item {% if request.blueprint == 'reports' %}active{% endif %}">
+                <span class="nav-icon">📈</span> Reports
+            </a>
+
+            <div class="nav-section">Manage</div>
+            <a href="{{ url_for('employees.index') }}" class="nav-item {% if request.blueprint == 'employees' %}active{% endif %}">
+                <span class="nav-icon">🧑‍💼</span> Employees
+            </a>
+            <a href="{{ url_for('notifications.index') }}" class="nav-item {% if request.blueprint == 'notifications' %}active{% endif %}">
+                <span class="nav-icon">🔔</span> Notifications
+                {% if unread_notification_count > 0 %}
+                <span class="badge badge-danger" style="margin-left:auto;font-size:0.65rem;">{{ unread_notification_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('settings.index') }}" class="nav-item {% if request.blueprint == 'settings' %}active{% endif %}">
+                <span class="nav-icon">⚙️</span> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger">☰</button>
+                <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+            </div>
+            <div class="topbar-right">
+                {% if current_org %}
+                <span style="font-size: 0.82rem; color: var(--gray-500);">{{ current_org.name }}</span>
+                {% endif %}
+
+                <div style="position:relative;">
+                    <button class="notification-btn" title="Notifications">
+                        🔔
+                        {% if unread_notification_count > 0 %}
+                        <span class="notification-badge">{{ unread_notification_count }}</span>
+                        {% endif %}
+                    </button>
+                    <div class="notification-dropdown">
+                        <div class="dropdown-header">
+                            Notifications
+                            {% if unread_notification_count > 0 %}
+                            <a href="{{ url_for('notifications.mark_all_read') }}" style="font-size:0.78rem;" onclick="event.preventDefault(); document.getElementById('mark-all-form').submit();">Mark all read</a>
+                            <form id="mark-all-form" action="{{ url_for('notifications.mark_all_read') }}" method="POST" style="display:none;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% for notif in recent_notifications %}
+                        <div class="notification-item">
+                            <div class="notif-title">{{ notif.title }}</div>
+                            <div class="notif-message">{{ notif.message }}</div>
+                            <div class="notif-time">{{ notif.created_at.strftime('%d-%m-%Y %H:%M') }}</div>
+                        </div>
+                        {% else %}
+                        <div class="notification-item" style="text-align:center; color: var(--gray-400);">
+                            No new notifications
+                        </div>
+                        {% endfor %}
+                        <div style="padding: 10px; text-align: center; border-top: 1px solid var(--gray-100);">
+                            <a href="{{ url_for('notifications.index') }}" style="font-size: 0.82rem; font-weight: 600;">View All</a>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('auth.logout') }}" class="user-menu" title="Logout">
+                    {% if current_user.avatar_url %}
+                    <img src="{{ current_user.avatar_url }}" alt="Avatar" class="user-avatar">
+                    {% else %}
+                    <div class="user-avatar-placeholder">{{ current_user.name[0] | upper }}</div>
+                    {% endif %}
+                    <div class="user-info">
+                        <div class="user-name">{{ current_user.name }}</div>
+                        <div class="user-role">{{ user_role.value | replace('_', ' ') | title if user_role else '' }}</div>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+                <button class="alert-close">&times;</button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

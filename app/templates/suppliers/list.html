@@ -1,0 +1,63 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Suppliers — DairyFlow{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Suppliers</h1>
+    <a href="{{ url_for('suppliers.create') }}" class="btn btn-primary">+ New Supplier</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <div class="search-input">
+                <input type="text" name="search" class="form-control" placeholder="Search suppliers..." value="{{ search }}">
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Contact Person</th>
+                        <th>Phone</th>
+                        <th>Total Purchases</th>
+                        <th>Outstanding</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for supplier in suppliers.items %}
+                    <tr>
+                        <td><strong>{{ supplier.name }}</strong></td>
+                        <td>{{ supplier.contact_person or '—' }}</td>
+                        <td>{{ supplier.phone or '—' }}</td>
+                        <td>₹{{ "%.2f"|format(supplier.total_purchases) }}</td>
+                        <td>
+                            {% if supplier.outstanding_amount > 0 %}
+                            <span style="color: var(--danger); font-weight: 600;">₹{{ "%.2f"|format(supplier.outstanding_amount) }}</span>
+                            {% else %}
+                            <span style="color: var(--success);">₹0.00</span>
+                            {% endif %}
+                        </td>
+                        <td><a href="{{ url_for('suppliers.edit', id=supplier.id) }}" class="btn btn-outline btn-sm">Edit</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🚛</div><p>No suppliers yet.</p><a href="{{ url_for('suppliers.create') }}" class="btn btn-primary">+ New Supplier</a></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if suppliers.pages > 1 %}
+        <div class="pagination">
+            {% if suppliers.has_prev %}<a href="?page={{ suppliers.page - 1 }}&search={{ search }}">← Prev</a>{% endif %}
+            {% for p in suppliers.iter_pages() %}{% if p %}<a href="?page={{ p }}&search={{ search }}" class="{% if p == suppliers.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if suppliers.has_next %}<a href="?page={{ suppliers.page + 1 }}&search={{ search }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}New Sale — DairyFlow{% endblock %}
+{% block page_title %}New Sale{% endblock %}
+
+{% block extra_css %}
+<style>
+.invoice-badge { font-size: 0.82rem; color: var(--gray-400); font-weight: 600; }
+.line-items-table th { font-size: 0.75rem; text-transform: uppercase; }
+.line-items-table td { vertical-align: middle; }
+.line-items-table input, .line-items-table select { min-width: 80px; }
+.totals-row td { font-weight: 600; border-top: 2px solid var(--gray-200); }
+.remove-row { cursor: pointer; color: var(--danger); font-size: 1.1rem; border: none; background: none; }
+.remove-row:hover { color: #c0392b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create Sale</h1>
+    <span class="invoice-badge">{{ invoice_number }}</span>
+</div>
+
+<form method="POST" id="sale-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="customer_id">Customer</label>
+                    <select name="customer_id" id="customer_id" class="form-control">
+                        <option value="">Walk-in Customer</option>
+                        {% for c in customers %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment_method">Payment Method</label>
+                    <select name="payment_method" id="payment_method" class="form-control">
+                        <option value="cash">Cash</option>
+                        <option value="upi">UPI</option>
+                        <option value="card">Card</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="credit">Credit</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment_status">Payment Status</label>
+                    <select name="payment_status" id="payment_status" class="form-control">
+                        <option value="paid">Paid</option>
+                        <option value="partial">Partial</option>
+                        <option value="unpaid">Unpaid</option>
+                    </select>
+                </div>
+                <div class="form-group" id="amount-paid-group" style="display:none;">
+                    <label for="amount_paid">Amount Paid (₹)</label>
+                    <input type="number" name="amount_paid" id="amount_paid" class="form-control" step="0.01" min="0" value="0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-body">
+            <h3 style="margin-bottom: 1rem;">Line Items</h3>
+            <div class="table-responsive">
+                <table class="data-table line-items-table" id="items-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Unit Price (₹)</th>
+                            <th>Tax %</th>
+                            <th>Discount (₹)</th>
+                            <th>Total (₹)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-body">
+                        <tr class="item-row">
+                            <td>
+                                <select name="product_id[]" class="form-control product-select" required>
+                                    <option value="">Select product</option>
+                                    {% for p in products %}
+                                    <option value="{{ p.id }}" data-price="{{ p.selling_price }}" data-tax="{{ p.tax_rate }}" data-stock="{{ p.current_stock }}">{{ p.name }} ({{ "%.1f"|format(p.current_stock) }} {{ p.unit.value }})</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="number" name="quantity[]" class="form-control qty-input" step="0.001" min="0.001" required></td>
+                            <td><input type="number" name="unit_price[]" class="form-control price-input" step="0.01" min="0"></td>
+                            <td><input type="number" name="tax_rate[]" class="form-control tax-input" step="0.01" min="0"></td>
+                            <td><input type="number" name="item_discount[]" class="form-control discount-input" step="0.01" min="0" value="0"></td>
+                            <td><span class="line-total">0.00</span></td>
+                            <td><button type="button" class="remove-row" title="Remove">&times;</button></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="totals-row">
+                            <td colspan="5" style="text-align:right;">Subtotal</td>
+                            <td id="subtotal">0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" style="text-align:right;">Tax</td>
+                            <td id="total-tax">0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" style="text-align:right;">
+                                <label for="discount_amount" style="margin:0;">Discount (₹)</label>
+                            </td>
+                            <td><input type="number" name="discount_amount" id="discount_amount" class="form-control" step="0.01" min="0" value="0" style="width:100px;"></td>
+                            <td></td>
+                        </tr>
+                        <tr class="totals-row">
+                            <td colspan="5" style="text-align:right; font-size:1.05rem;">Grand Total</td>
+                            <td id="grand-total" style="font-size:1.05rem;">₹0.00</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <button type="button" id="add-row" class="btn btn-outline" style="margin-top: 0.75rem;">+ Add Item</button>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-body">
+            <div class="form-group">
+                <label for="notes">Notes</label>
+                <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Optional notes..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:0.75rem;">
+        <button type="submit" class="btn btn-primary">💾 Save Sale</button>
+        <a href="{{ url_for('sales.index') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/sales.js') }}"></script>
+{% endblock %}

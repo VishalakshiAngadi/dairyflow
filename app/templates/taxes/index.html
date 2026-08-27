@@ -1,0 +1,91 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Taxes — DairyFlow{% endblock %}
+{% block page_title %}Tax Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Tax Overview</h1>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <input type="date" name="start_date" class="form-control" value="{{ start_date }}" style="max-width:160px;">
+            <span style="color:var(--gray-400);">to</span>
+            <input type="date" name="end_date" class="form-control" value="{{ end_date }}" style="max-width:160px;">
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        </form>
+    </div>
+</div>
+
+<div class="kpi-grid" style="margin-bottom: 1.5rem;">
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Total Taxable Value</div>
+        <div style="font-size:1.5rem; font-weight:700;">₹{{ "%.2f"|format(total_taxable) }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Total Tax Collected</div>
+        <div style="font-size:1.5rem; font-weight:700; color: var(--primary);">₹{{ "%.2f"|format(total_tax) }}</div>
+    </div></div>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <h3 style="margin-bottom: 1rem;">Tax by Rate</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tax Rate</th>
+                        <th>Taxable Value</th>
+                        <th>Tax Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in by_rate %}
+                    <tr>
+                        <td><strong>{{ "%.2f"|format(item.tax_rate) }}%</strong></td>
+                        <td>₹{{ "%.2f"|format(item.taxable) }}</td>
+                        <td><strong>₹{{ "%.2f"|format(item.tax) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3"><div class="empty-state"><div class="empty-icon">🧮</div><p>No tax data available.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h3 style="margin-bottom: 1rem;">Tax by Product</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Tax Rate</th>
+                        <th>Quantity Sold</th>
+                        <th>Taxable Value</th>
+                        <th>Tax Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in by_product %}
+                    <tr>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td>{{ "%.2f"|format(item.tax_rate) }}%</td>
+                        <td>{{ "%.3f"|format(item.qty) }}</td>
+                        <td>₹{{ "%.2f"|format(item.taxable) }}</td>
+                        <td><strong>₹{{ "%.2f"|format(item.tax) }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🧮</div><p>No tax data available.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Reports — DairyFlow{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+.report-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: 12px; padding: 1.5rem; transition: all 0.2s ease; cursor: pointer; text-decoration: none; color: inherit; display: block; }
+.report-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); border-color: var(--primary); }
+.report-card .report-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.report-card h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.report-card p { margin: 0; color: var(--gray-400); font-size: 0.85rem; line-height: 1.4; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Reports</h1>
+</div>
+
+<div class="report-cards">
+    <a href="{{ url_for('reports.sales') }}" class="report-card">
+        <div class="report-icon">📊</div>
+        <h3>Sales Report</h3>
+        <p>View sales data by date range, product, category, or customer. Export to CSV.</p>
+    </a>
+
+    <a href="{{ url_for('reports.purchases') }}" class="report-card">
+        <div class="report-icon">🧾</div>
+        <h3>Purchases Report</h3>
+        <p>Track purchase history by date range and supplier.</p>
+    </a>
+
+    <a href="{{ url_for('reports.inventory') }}" class="report-card">
+        <div class="report-icon">📦</div>
+        <h3>Inventory Report</h3>
+        <p>Current stock levels, stock values, and category-wise breakdown. Export to CSV.</p>
+    </a>
+
+    <a href="{{ url_for('reports.expenses') }}" class="report-card">
+        <div class="report-icon">💸</div>
+        <h3>Expense Report</h3>
+        <p>Expense analysis by date range and category. Export to CSV.</p>
+    </a>
+
+    <a href="{{ url_for('reports.profit_loss') }}" class="report-card">
+        <div class="report-icon">📈</div>
+        <h3>Profit &amp; Loss</h3>
+        <p>Revenue, COGS, expenses, and net profit for any period.</p>
+    </a>
+
+    <a href="{{ url_for('reports.tax') }}" class="report-card">
+        <div class="report-icon">🧮</div>
+        <h3>Tax Report</h3>
+        <p>GST collected by product and tax rate. Useful for filing returns.</p>
+    </a>
+</div>
+{% endblock %}

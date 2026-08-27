@@ -1,0 +1,75 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Sales — DairyFlow{% endblock %}
+{% block page_title %}Sales{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Sales</h1>
+    <a href="{{ url_for('sales.create') }}" class="btn btn-primary">+ New Sale</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <div class="search-input">
+                <input type="text" name="search" class="form-control" placeholder="Search invoice #..." value="{{ search }}">
+            </div>
+            <select name="payment_status" class="form-control" style="max-width:160px;">
+                <option value="">All Status</option>
+                <option value="paid" {% if selected_status == 'paid' %}selected{% endif %}>Paid</option>
+                <option value="partial" {% if selected_status == 'partial' %}selected{% endif %}>Partial</option>
+                <option value="unpaid" {% if selected_status == 'unpaid' %}selected{% endif %}>Unpaid</option>
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales.items %}
+                    <tr>
+                        <td><strong>{{ sale.invoice_number }}</strong></td>
+                        <td>{{ sale.sale_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ sale.customer.name if sale.customer else 'Walk-in' }}</td>
+                        <td>{{ sale.items | length }}</td>
+                        <td>₹{{ "%.2f"|format(sale.total_amount) }}</td>
+                        <td>{{ sale.payment_method.value | replace('_', ' ') | title if sale.payment_method else '—' }}</td>
+                        <td>
+                            {% if sale.payment_status.value == 'paid' %}
+                            <span class="badge badge-success">Paid</span>
+                            {% elif sale.payment_status.value == 'partial' %}
+                            <span class="badge badge-warning">Partial</span>
+                            {% else %}
+                            <span class="badge badge-danger">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td><a href="{{ url_for('sales.view', id=sale.id) }}" class="btn btn-outline btn-sm">View</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🛒</div><p>No sales yet.</p><a href="{{ url_for('sales.create') }}" class="btn btn-primary">+ New Sale</a></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if sales.pages > 1 %}
+        <div class="pagination">
+            {% if sales.has_prev %}<a href="?page={{ sales.page - 1 }}">← Prev</a>{% endif %}
+            {% for p in sales.iter_pages() %}{% if p %}<a href="?page={{ p }}" class="{% if p == sales.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if sales.has_next %}<a href="?page={{ sales.page + 1 }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

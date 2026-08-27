@@ -1,0 +1,84 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Inventory Transactions — DairyFlow{% endblock %}
+{% block page_title %}Inventory Transactions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Transaction History</h1>
+    <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">← Back to Inventory</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <select name="product_id" class="form-control" style="max-width:220px;">
+                <option value="">All Products</option>
+                {% for p in products %}
+                <option value="{{ p.id }}" {% if selected_product == p.id %}selected{% endif %}>{{ p.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Type</th>
+                        <th>Qty</th>
+                        <th>Previous</th>
+                        <th>New</th>
+                        <th>Reference</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions.items %}
+                    <tr>
+                        <td>{{ tx.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td><strong>{{ tx.product.name }}</strong></td>
+                        <td>
+                            {% if tx.transaction_type.value == 'purchase' %}
+                            <span class="badge badge-success">Purchase</span>
+                            {% elif tx.transaction_type.value == 'sale' %}
+                            <span class="badge badge-info">Sale</span>
+                            {% elif tx.transaction_type.value == 'damaged' %}
+                            <span class="badge badge-danger">Damaged</span>
+                            {% elif tx.transaction_type.value == 'expired' %}
+                            <span class="badge badge-danger">Expired</span>
+                            {% elif tx.transaction_type.value == 'return' %}
+                            <span class="badge badge-warning">Return</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Adjustment</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if tx.quantity > 0 %}
+                            <span style="color: var(--success);">+{{ "%.3f"|format(tx.quantity) }}</span>
+                            {% else %}
+                            <span style="color: var(--danger);">{{ "%.3f"|format(tx.quantity) }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ "%.3f"|format(tx.previous_stock) }}</td>
+                        <td>{{ "%.3f"|format(tx.new_stock) }}</td>
+                        <td>{{ tx.reference_type or '—' }}{% if tx.reference_id %} #{{ tx.reference_id }}{% endif %}</td>
+                        <td>{{ tx.notes or '—' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📋</div><p>No transactions recorded yet.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if transactions.pages > 1 %}
+        <div class="pagination">
+            {% if transactions.has_prev %}<a href="?page={{ transactions.page - 1 }}&product_id={{ selected_product or '' }}">← Prev</a>{% endif %}
+            {% for p in transactions.iter_pages() %}{% if p %}<a href="?page={{ p }}&product_id={{ selected_product or '' }}" class="{% if p == transactions.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if transactions.has_next %}<a href="?page={{ transactions.page + 1 }}&product_id={{ selected_product or '' }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

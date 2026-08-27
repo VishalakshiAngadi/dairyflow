@@ -1,0 +1,84 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Inventory — DairyFlow{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Inventory</h1>
+    <div style="display:flex; gap:0.5rem;">
+        <a href="{{ url_for('inventory.transactions') }}" class="btn btn-outline">📋 Transactions</a>
+        <a href="{{ url_for('inventory.batches') }}" class="btn btn-outline">📦 Batches</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <div class="search-input">
+                <input type="text" name="search" class="form-control" placeholder="Search product..." value="{{ search }}">
+            </div>
+            <select name="category" class="form-control" style="max-width:160px;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="status" class="form-control" style="max-width:160px;">
+                <option value="">All Status</option>
+                <option value="healthy" {% if selected_status == 'healthy' %}selected{% endif %}>Healthy</option>
+                <option value="low_stock" {% if selected_status == 'low_stock' %}selected{% endif %}>Low Stock</option>
+                <option value="out_of_stock" {% if selected_status == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Current Stock</th>
+                        <th>Unit</th>
+                        <th>Min Level</th>
+                        <th>Status</th>
+                        <th>Stock Value</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products.items %}
+                    <tr>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.category.name if product.category else '—' }}</td>
+                        <td>{{ "%.2f"|format(product.current_stock) }}</td>
+                        <td>{{ product.unit.value }}</td>
+                        <td>{{ "%.2f"|format(product.min_stock_level) }}</td>
+                        <td>
+                            {% if product.stock_status == 'healthy' %}
+                            <span class="badge badge-success">Healthy</span>
+                            {% elif product.stock_status == 'low_stock' %}
+                            <span class="badge badge-warning">Low Stock</span>
+                            {% else %}
+                            <span class="badge badge-danger">Out of Stock</span>
+                            {% endif %}
+                        </td>
+                        <td>₹{{ "%.2f"|format(product.stock_value) }}</td>
+                        <td><a href="{{ url_for('inventory.adjust', product_id=product.id) }}" class="btn btn-outline btn-sm">Adjust</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🏪</div><p>No products in inventory.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if products.pages > 1 %}
+        <div class="pagination">
+            {% if products.has_prev %}<a href="?page={{ products.page - 1 }}">← Prev</a>{% endif %}
+            {% for p in products.iter_pages() %}{% if p %}<a href="?page={{ p }}" class="{% if p == products.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if products.has_next %}<a href="?page={{ products.page + 1 }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

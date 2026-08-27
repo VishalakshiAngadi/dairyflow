@@ -1,0 +1,89 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Purchases Report — DairyFlow{% endblock %}
+{% block page_title %}Purchases Report{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Purchases Report</h1>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-outline">← Reports</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <input type="date" name="start_date" class="form-control" value="{{ start_date }}" style="max-width:160px;">
+            <span style="color:var(--gray-400);">to</span>
+            <input type="date" name="end_date" class="form-control" value="{{ end_date }}" style="max-width:160px;">
+            <select name="supplier_id" class="form-control" style="max-width:180px;">
+                <option value="">All Suppliers</option>
+                {% for s in suppliers %}
+                <option value="{{ s.id }}" {% if selected_supplier == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        </form>
+    </div>
+</div>
+
+{% if purchases %}
+<div class="kpi-grid" style="margin-bottom: 1.5rem;">
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Total Purchases</div>
+        <div style="font-size:1.5rem; font-weight:700;">{{ purchases | length }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Total Amount</div>
+        <div style="font-size:1.5rem; font-weight:700;">₹{{ "%.2f"|format(purchases | sum(attribute='total_amount')) }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Tax Paid</div>
+        <div style="font-size:1.5rem; font-weight:700;">₹{{ "%.2f"|format(purchases | sum(attribute='tax_amount')) }}</div>
+    </div></div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Purchase #</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Items</th>
+                        <th>Subtotal</th>
+                        <th>Tax</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for purchase in purchases %}
+                    <tr>
+                        <td><a href="{{ url_for('purchases.view', id=purchase.id) }}"><strong>{{ purchase.purchase_number }}</strong></a></td>
+                        <td>{{ purchase.purchase_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ purchase.supplier.name if purchase.supplier else '—' }}</td>
+                        <td>{{ purchase.items | length }}</td>
+                        <td>₹{{ "%.2f"|format(purchase.subtotal) }}</td>
+                        <td>₹{{ "%.2f"|format(purchase.tax_amount) }}</td>
+                        <td><strong>₹{{ "%.2f"|format(purchase.total_amount) }}</strong></td>
+                        <td>
+                            {% if purchase.payment_status.value == 'paid' %}
+                            <span class="badge badge-success">Paid</span>
+                            {% elif purchase.payment_status.value == 'partial' %}
+                            <span class="badge badge-warning">Partial</span>
+                            {% else %}
+                            <span class="badge badge-danger">Unpaid</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🧾</div><p>No purchases found for the selected filters.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

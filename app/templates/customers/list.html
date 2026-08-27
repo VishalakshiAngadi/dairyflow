@@ -1,0 +1,65 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Customers — DairyFlow{% endblock %}
+{% block page_title %}Customers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Customers</h1>
+    <a href="{{ url_for('customers.create') }}" class="btn btn-primary">+ New Customer</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <div class="search-input">
+                <input type="text" name="search" class="form-control" placeholder="Search customers..." value="{{ search }}">
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Type</th>
+                        <th>Total Purchases</th>
+                        <th>Outstanding</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers.items %}
+                    <tr>
+                        <td><strong>{{ customer.name }}</strong></td>
+                        <td>{{ customer.phone or '—' }}</td>
+                        <td>
+                            <span class="badge badge-info">{{ customer.customer_type.value | replace('_', ' ') | title }}</span>
+                        </td>
+                        <td>₹{{ "%.2f"|format(customer.total_purchases) }}</td>
+                        <td>
+                            {% if customer.outstanding_balance > 0 %}
+                            <span style="color: var(--danger); font-weight: 600;">₹{{ "%.2f"|format(customer.outstanding_balance) }}</span>
+                            {% else %}
+                            <span style="color: var(--success);">₹0.00</span>
+                            {% endif %}
+                        </td>
+                        <td><a href="{{ url_for('customers.edit', id=customer.id) }}" class="btn btn-outline btn-sm">Edit</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👥</div><p>No customers yet.</p><a href="{{ url_for('customers.create') }}" class="btn btn-primary">+ New Customer</a></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if customers.pages > 1 %}
+        <div class="pagination">
+            {% if customers.has_prev %}<a href="?page={{ customers.page - 1 }}&search={{ search }}">← Prev</a>{% endif %}
+            {% for p in customers.iter_pages() %}{% if p %}<a href="?page={{ p }}&search={{ search }}" class="{% if p == customers.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if customers.has_next %}<a href="?page={{ customers.page + 1 }}&search={{ search }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

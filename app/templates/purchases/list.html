@@ -1,0 +1,60 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Purchases — DairyFlow{% endblock %}
+{% block page_title %}Purchases{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Purchases</h1>
+    <a href="{{ url_for('purchases.create') }}" class="btn btn-primary">+ New Purchase</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Purchase #</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for purchase in purchases.items %}
+                    <tr>
+                        <td><strong>{{ purchase.purchase_number }}</strong></td>
+                        <td>{{ purchase.purchase_date.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ purchase.supplier.name if purchase.supplier else '—' }}</td>
+                        <td>{{ purchase.items | length }}</td>
+                        <td>₹{{ "%.2f"|format(purchase.total_amount) }}</td>
+                        <td>
+                            {% if purchase.payment_status.value == 'paid' %}
+                            <span class="badge badge-success">Paid</span>
+                            {% elif purchase.payment_status.value == 'partial' %}
+                            <span class="badge badge-warning">Partial</span>
+                            {% else %}
+                            <span class="badge badge-danger">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td><a href="{{ url_for('purchases.view', id=purchase.id) }}" class="btn btn-outline btn-sm">View</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🧾</div><p>No purchases yet.</p><a href="{{ url_for('purchases.create') }}" class="btn btn-primary">+ New Purchase</a></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if purchases.pages > 1 %}
+        <div class="pagination">
+            {% if purchases.has_prev %}<a href="?page={{ purchases.page - 1 }}">← Prev</a>{% endif %}
+            {% for p in purchases.iter_pages() %}{% if p %}<a href="?page={{ p }}" class="{% if p == purchases.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if purchases.has_next %}<a href="?page={{ purchases.page + 1 }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

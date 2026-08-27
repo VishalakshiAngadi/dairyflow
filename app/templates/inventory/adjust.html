@@ -1,0 +1,68 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Adjust Stock — {{ product.name }} — DairyFlow{% endblock %}
+{% block page_title %}Adjust Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Adjust Stock</h1>
+    <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">← Back to Inventory</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <div class="form-grid">
+            <div>
+                <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Product</div>
+                <div style="font-weight: 600; font-size: 1.05rem;">{{ product.name }}</div>
+            </div>
+            <div>
+                <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Current Stock</div>
+                <div style="font-weight: 600;">{{ "%.2f"|format(product.current_stock) }} {{ product.unit.value }}</div>
+            </div>
+            <div>
+                <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Status</div>
+                {% if product.stock_status == 'healthy' %}
+                <span class="badge badge-success">Healthy</span>
+                {% elif product.stock_status == 'low_stock' %}
+                <span class="badge badge-warning">Low Stock</span>
+                {% else %}
+                <span class="badge badge-danger">Out of Stock</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="type">Adjustment Type</label>
+                    <select name="type" id="type" class="form-control" required>
+                        <option value="adjustment">Manual Adjustment</option>
+                        <option value="damaged">Damaged</option>
+                        <option value="expired">Expired</option>
+                        <option value="return">Return</option>
+                    </select>
+                    <small style="color: var(--gray-400);">Damaged/Expired will reduce stock. Return will add stock.</small>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Quantity ({{ product.unit.value }})</label>
+                    <input type="number" name="quantity" id="quantity" class="form-control" step="0.001" required>
+                    <small style="color: var(--gray-400);">Positive to add, negative to reduce (for manual adjustment).</small>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="notes">Reason / Notes</label>
+                <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Reason for adjustment..."></textarea>
+            </div>
+            <div style="display:flex; gap:0.75rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary">💾 Save Adjustment</button>
+                <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

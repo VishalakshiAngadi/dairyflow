@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Set Up Your Business — DairyFlow{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="onboarding-page">
+    <div class="onboarding-card">
+        <h1>Welcome to DairyFlow! 🥛</h1>
+        <p class="subtitle">Let's set up your dairy business. This only takes a minute.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}<button class="alert-close">&times;</button></div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.onboarding') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label">Business Name *</label>
+                <input type="text" name="business_name" class="form-control" placeholder="e.g., Shree Fresh Dairy" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Business Type *</label>
+                <select name="business_type" class="form-control" required>
+                    <option value="dairy_farm">Dairy Farm</option>
+                    <option value="milk_shop">Milk Shop</option>
+                    <option value="distributor">Distributor</option>
+                    <option value="retailer">Retailer</option>
+                    <option value="processor">Processor</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">GSTIN (optional)</label>
+                    <input type="text" name="gstin" class="form-control" placeholder="22AAAAA0000A1Z5" maxlength="15">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Business Address</label>
+                <textarea name="address" class="form-control" rows="3" placeholder="Enter your business address"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
+                Create Business & Continue →
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

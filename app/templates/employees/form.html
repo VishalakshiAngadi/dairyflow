@@ -1,0 +1,48 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{{ 'Edit' if employee else 'New' }} Employee — DairyFlow{% endblock %}
+{% block page_title %}{{ 'Edit' if employee else 'New' }} Employee{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ 'Edit' if employee else 'New' }} Employee</h1>
+    <a href="{{ url_for('employees.index') }}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Name *</label>
+                    <input type="text" name="name" id="name" class="form-control" value="{{ employee.name if employee else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" name="phone" id="phone" class="form-control" value="{{ employee.phone if employee else '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" name="email" id="email" class="form-control" value="{{ employee.email if employee else '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="role">Role / Designation</label>
+                    <input type="text" name="role" id="role" class="form-control" value="{{ employee.role if employee else '' }}" placeholder="e.g. Delivery Boy, Accountant">
+                </div>
+                <div class="form-group">
+                    <label for="salary">Monthly Salary (₹)</label>
+                    <input type="number" name="salary" id="salary" class="form-control" step="0.01" min="0" value="{{ employee.salary if employee else '0' }}">
+                </div>
+                <div class="form-group">
+                    <label for="join_date">Join Date</label>
+                    <input type="date" name="join_date" id="join_date" class="form-control" value="{{ employee.join_date.strftime('%Y-%m-%d') if employee and employee.join_date else '' }}">
+                </div>
+            </div>
+            <div style="display:flex; gap:0.75rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary">💾 {{ 'Update' if employee else 'Add' }} Employee</button>
+                <a href="{{ url_for('employees.index') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

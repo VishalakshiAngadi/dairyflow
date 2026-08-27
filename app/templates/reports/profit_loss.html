@@ -1,0 +1,83 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Profit &amp; Loss — DairyFlow{% endblock %}
+{% block page_title %}Profit &amp; Loss{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Profit &amp; Loss</h1>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-outline">← Reports</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <input type="date" name="start_date" class="form-control" value="{{ start_date }}" style="max-width:160px;">
+            <span style="color:var(--gray-400);">to</span>
+            <input type="date" name="end_date" class="form-control" value="{{ end_date }}" style="max-width:160px;">
+            <button type="submit" class="btn btn-secondary btn-sm">Generate</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div style="max-width: 500px; margin: 0 auto;">
+            <h3 style="text-align: center; margin-bottom: 1.5rem; color: var(--gray-500);">Profit &amp; Loss Statement</h3>
+
+            <!-- Revenue -->
+            <div style="padding: 0.75rem 0; border-bottom: 2px solid var(--gray-200);">
+                <div style="display:flex; justify-content:space-between; font-weight: 700; font-size: 1.05rem;">
+                    <span>Revenue (Sales)</span>
+                    <span style="color: var(--success);">₹{{ "%.2f"|format(pnl.revenue) }}</span>
+                </div>
+            </div>
+
+            <!-- Cost of Goods Sold -->
+            <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--gray-100);">
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Cost of Goods Sold (COGS)</span>
+                    <span style="color: var(--danger);">₹{{ "%.2f"|format(pnl.cogs) }}</span>
+                </div>
+            </div>
+
+            <!-- Gross Profit -->
+            <div style="padding: 0.75rem 0; border-bottom: 2px solid var(--gray-200); background: var(--gray-50); padding-left: 0.5rem; padding-right: 0.5rem; border-radius: 6px; margin: 0.5rem 0;">
+                <div style="display:flex; justify-content:space-between; font-weight: 700;">
+                    <span>Gross Profit</span>
+                    <span style="color: {% if pnl.gross_profit >= 0 %}var(--success){% else %}var(--danger){% endif %};">₹{{ "%.2f"|format(pnl.gross_profit) }}</span>
+                </div>
+            </div>
+
+            <!-- Operating Expenses -->
+            <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--gray-100);">
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Operating Expenses</span>
+                    <span style="color: var(--danger);">₹{{ "%.2f"|format(pnl.expenses) }}</span>
+                </div>
+            </div>
+
+            <!-- Tax Collected -->
+            <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--gray-100);">
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Tax Collected (GST)</span>
+                    <span>₹{{ "%.2f"|format(pnl.tax_collected) }}</span>
+                </div>
+            </div>
+
+            <!-- Net Profit -->
+            <div style="padding: 1rem 0.5rem; background: {% if pnl.net_profit >= 0 %}#e8f5e9{% else %}#ffebee{% endif %}; border-radius: 8px; margin-top: 0.75rem;">
+                <div style="display:flex; justify-content:space-between; font-weight: 700; font-size: 1.2rem;">
+                    <span>Net Profit</span>
+                    <span style="color: {% if pnl.net_profit >= 0 %}var(--success){% else %}var(--danger){% endif %};">₹{{ "%.2f"|format(pnl.net_profit) }}</span>
+                </div>
+            </div>
+
+            {% if pnl.revenue > 0 %}
+            <div style="text-align: center; margin-top: 1rem; color: var(--gray-400); font-size: 0.85rem;">
+                Profit Margin: <strong>{{ "%.1f"|format((pnl.net_profit / pnl.revenue) * 100) }}%</strong>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

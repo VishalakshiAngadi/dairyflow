@@ -1,0 +1,112 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}User Management — DairyFlow{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Users</h1>
+    <a href="{{ url_for('settings.index') }}" class="btn btn-outline">← Settings</a>
+</div>
+
+<!-- Invite User -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <h3 style="margin-bottom: 1rem;">Invite User</h3>
+        <form method="POST" action="{{ url_for('settings.invite_user') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="user@example.com" required>
+                    <small style="color: var(--gray-400);">User must have signed in with Google first.</small>
+                </div>
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select name="role" id="role" class="form-control">
+                        <option value="admin">Admin</option>
+                        <option value="manager">Manager</option>
+                        <option value="sales_staff" selected>Sales Staff</option>
+                        <option value="inventory_staff">Inventory Staff</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display:flex; align-items:flex-end;">
+                    <button type="submit" class="btn btn-primary">➕ Add User</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- User List -->
+<div class="card">
+    <div class="card-body">
+        <h3 style="margin-bottom: 1rem;">Current Members</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in memberships %}
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:0.5rem;">
+                                {% if m.user.avatar_url %}
+                                <img src="{{ m.user.avatar_url }}" alt="" style="width:28px; height:28px; border-radius:50%;">
+                                {% else %}
+                                <div style="width:28px; height:28px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:600;">{{ m.user.name[0] | upper }}</div>
+                                {% endif %}
+                                <strong>{{ m.user.name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ m.user.email }}</td>
+                        <td>
+                            {% if m.role.value == 'owner' %}
+                            <span class="badge badge-primary">Owner</span>
+                            {% else %}
+                            <form method="POST" action="{{ url_for('settings.change_role', membership_id=m.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <select name="role" class="form-control" style="display:inline-block; width:auto; font-size:0.82rem;" onchange="this.form.submit();">
+                                    <option value="admin" {% if m.role.value == 'admin' %}selected{% endif %}>Admin</option>
+                                    <option value="manager" {% if m.role.value == 'manager' %}selected{% endif %}>Manager</option>
+                                    <option value="sales_staff" {% if m.role.value == 'sales_staff' %}selected{% endif %}>Sales Staff</option>
+                                    <option value="inventory_staff" {% if m.role.value == 'inventory_staff' %}selected{% endif %}>Inventory Staff</option>
+                                </select>
+                            </form>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if m.is_active %}
+                            <span class="badge badge-success">Active</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if m.role.value != 'owner' and m.user_id != current_user.id %}
+                            <form method="POST" action="{{ url_for('settings.toggle_user', membership_id=m.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm {% if m.is_active %}btn-secondary{% else %}btn-primary{% endif %}" style="font-size:0.75rem;">
+                                    {{ 'Deactivate' if m.is_active else 'Activate' }}
+                                </button>
+                            </form>
+                            {% elif m.role.value == 'owner' %}
+                            <span style="color:var(--gray-400); font-size:0.82rem;">Owner</span>
+                            {% else %}
+                            <span style="color:var(--gray-400); font-size:0.82rem;">You</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

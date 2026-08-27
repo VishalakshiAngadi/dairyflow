@@ -1,0 +1,53 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{{ 'Edit' if expense else 'New' }} Expense — DairyFlow{% endblock %}
+{% block page_title %}{{ 'Edit' if expense else 'Record' }} Expense{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ 'Edit' if expense else 'Record' }} Expense</h1>
+    <a href="{{ url_for('expenses.index') }}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select name="category" id="category" class="form-control" required>
+                        {% for cat in categories %}
+                        <option value="{{ cat.value }}" {% if expense and expense.category == cat %}selected{% endif %}>{{ cat.value | replace('_', ' ') | title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount (₹) *</label>
+                    <input type="number" name="amount" id="amount" class="form-control" step="0.01" min="0.01" value="{{ expense.amount if expense else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="expense_date">Date *</label>
+                    <input type="date" name="expense_date" id="expense_date" class="form-control" value="{{ expense.expense_date.strftime('%Y-%m-%d') if expense else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="payment_method">Payment Method</label>
+                    <select name="payment_method" id="payment_method" class="form-control">
+                        <option value="cash" {% if expense and expense.payment_method == 'cash' %}selected{% endif %}>Cash</option>
+                        <option value="upi" {% if expense and expense.payment_method == 'upi' %}selected{% endif %}>UPI</option>
+                        <option value="card" {% if expense and expense.payment_method == 'card' %}selected{% endif %}>Card</option>
+                        <option value="bank_transfer" {% if expense and expense.payment_method == 'bank_transfer' %}selected{% endif %}>Bank Transfer</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea name="description" id="description" class="form-control" rows="3" placeholder="What was this expense for?">{{ expense.description if expense else '' }}</textarea>
+            </div>
+            <div style="display:flex; gap:0.75rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary">💾 {{ 'Update' if expense else 'Save' }} Expense</button>
+                <a href="{{ url_for('expenses.index') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

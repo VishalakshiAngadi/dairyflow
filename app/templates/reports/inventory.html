@@ -1,0 +1,93 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Inventory Report — DairyFlow{% endblock %}
+{% block page_title %}Inventory Report{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Inventory Report</h1>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-outline">← Reports</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <select name="category_id" class="form-control" style="max-width:180px;">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if selected_category == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+            {% if products %}
+            <a href="?{{ request.query_string.decode() }}&export=csv" class="btn btn-outline btn-sm">📥 CSV</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% if products %}
+<div class="kpi-grid" style="margin-bottom: 1.5rem;">
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Total Products</div>
+        <div style="font-size:1.5rem; font-weight:700;">{{ products | length }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Total Stock Value</div>
+        <div style="font-size:1.5rem; font-weight:700;">₹{{ "%.2f"|format(products | sum(attribute='stock_value')) }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Low Stock Items</div>
+        <div style="font-size:1.5rem; font-weight:700; color:var(--warning);">{{ products | selectattr('stock_status', 'equalto', 'low_stock') | list | length }}</div>
+    </div></div>
+    <div class="card"><div class="card-body" style="text-align:center;">
+        <div style="color:var(--gray-400); font-size:0.78rem; text-transform:uppercase;">Out of Stock</div>
+        <div style="font-size:1.5rem; font-weight:700; color:var(--danger);">{{ products | selectattr('stock_status', 'equalto', 'out_of_stock') | list | length }}</div>
+    </div></div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Unit</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>Stock Value</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.category.name if product.category else '—' }}</td>
+                        <td>{{ "%.2f"|format(product.current_stock) }}</td>
+                        <td>{{ product.unit.value }}</td>
+                        <td>₹{{ "%.2f"|format(product.purchase_price) }}</td>
+                        <td>₹{{ "%.2f"|format(product.selling_price) }}</td>
+                        <td>₹{{ "%.2f"|format(product.stock_value) }}</td>
+                        <td>
+                            {% if product.stock_status == 'healthy' %}
+                            <span class="badge badge-success">Healthy</span>
+                            {% elif product.stock_status == 'low_stock' %}
+                            <span class="badge badge-warning">Low Stock</span>
+                            {% else %}
+                            <span class="badge badge-danger">Out of Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📦</div><p>No products found.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

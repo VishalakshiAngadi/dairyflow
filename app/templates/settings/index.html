@@ -1,0 +1,42 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Settings — DairyFlow{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Business Settings</h1>
+    <a href="{{ url_for('settings.users') }}" class="btn btn-outline">👥 Manage Users</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h3 style="margin-bottom: 1rem;">Business Information</h3>
+        <form method="POST" action="{{ url_for('settings.update_business') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Business Name *</label>
+                    <input type="text" name="name" id="name" class="form-control" value="{{ org.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" name="phone" id="phone" class="form-control" value="{{ org.phone or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" name="email" id="email" class="form-control" value="{{ org.email or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="gstin">GSTIN</label>
+                    <input type="text" name="gstin" id="gstin" class="form-control" value="{{ org.gstin or '' }}" placeholder="e.g. 22AAAAA0000A1Z5">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea name="address" id="address" class="form-control" rows="3">{{ org.address or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">💾 Save Settings</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

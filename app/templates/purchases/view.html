@@ -1,0 +1,113 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{{ purchase.purchase_number }} — DairyFlow{% endblock %}
+{% block page_title %}Purchase Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ purchase.purchase_number }}</h1>
+    <a href="{{ url_for('purchases.index') }}" class="btn btn-outline">← Back to Purchases</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <div class="form-grid">
+            <div>
+                <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Purchase #</div>
+                <div style="font-weight: 600;">{{ purchase.purchase_number }}</div>
+            </div>
+            <div>
+                <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Date</div>
+                <div>{{ purchase.purchase_date.strftime('%d-%m-%Y %H:%M') }}</div>
+            </div>
+            <div>
+                <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Supplier</div>
+                <div>{{ purchase.supplier.name if purchase.supplier else '—' }}</div>
+            </div>
+            <div>
+                <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Status</div>
+                {% if purchase.payment_status.value == 'paid' %}
+                <span class="badge badge-success">Paid</span>
+                {% elif purchase.payment_status.value == 'partial' %}
+                <span class="badge badge-warning">Partial</span>
+                {% else %}
+                <span class="badge badge-danger">Unpaid</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body">
+        <h3 style="margin-bottom: 1rem;">Items</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Tax %</th>
+                        <th>Tax Amt</th>
+                        <th>Total</th>
+                        <th>Batch</th>
+                        <th>Expiry</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in purchase.items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ item.product.name }}</strong></td>
+                        <td>{{ "%.3f"|format(item.quantity) }}</td>
+                        <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+                        <td>{{ "%.2f"|format(item.tax_rate) }}%</td>
+                        <td>₹{{ "%.2f"|format(item.tax_amount) }}</td>
+                        <td><strong>₹{{ "%.2f"|format(item.total) }}</strong></td>
+                        <td>{{ item.batch_number or '—' }}</td>
+                        <td>{{ item.expiry_date.strftime('%d-%m-%Y') if item.expiry_date else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div style="max-width: 350px; margin-left: auto;">
+            <div style="display:flex; justify-content:space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--gray-100);">
+                <span>Subtotal</span>
+                <span>₹{{ "%.2f"|format(purchase.subtotal) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--gray-100);">
+                <span>Tax</span>
+                <span>₹{{ "%.2f"|format(purchase.tax_amount) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding: 0.75rem 0; font-size: 1.1rem; font-weight: 700;">
+                <span>Grand Total</span>
+                <span>₹{{ "%.2f"|format(purchase.total_amount) }}</span>
+            </div>
+            {% if purchase.payment_status.value != 'paid' %}
+            <div style="display:flex; justify-content:space-between; padding: 0.5rem 0; border-top: 1px solid var(--gray-100);">
+                <span>Amount Paid</span>
+                <span>₹{{ "%.2f"|format(purchase.amount_paid) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding: 0.5rem 0; color: var(--danger); font-weight: 600;">
+                <span>Outstanding</span>
+                <span>₹{{ "%.2f"|format(purchase.outstanding_amount) }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if purchase.notes %}
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--gray-100);">
+            <div style="color: var(--gray-400); font-size: 0.78rem; text-transform: uppercase; margin-bottom: 0.25rem;">Notes</div>
+            <p style="margin:0;">{{ purchase.notes }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

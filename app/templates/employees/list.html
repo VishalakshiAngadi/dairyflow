@@ -1,0 +1,75 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Employees — DairyFlow{% endblock %}
+{% block page_title %}Employees{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Employees</h1>
+    <a href="{{ url_for('employees.create') }}" class="btn btn-primary">+ New Employee</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form class="filter-bar" method="GET">
+            <div class="search-input">
+                <input type="text" name="search" class="form-control" placeholder="Search employees..." value="{{ search }}">
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Salary</th>
+                        <th>Join Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees.items %}
+                    <tr>
+                        <td><strong>{{ emp.name }}</strong></td>
+                        <td>{{ emp.role or '—' }}</td>
+                        <td>{{ emp.phone or '—' }}</td>
+                        <td>₹{{ "%.2f"|format(emp.salary) }}</td>
+                        <td>{{ emp.join_date.strftime('%d-%m-%Y') if emp.join_date else '—' }}</td>
+                        <td>
+                            {% if emp.is_active %}
+                            <span class="badge badge-success">Active</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:0.35rem;">
+                                <a href="{{ url_for('employees.edit', id=emp.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('employees.toggle', id=emp.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm {% if emp.is_active %}btn-secondary{% else %}btn-primary{% endif %}" style="font-size:0.75rem;">
+                                        {{ 'Deactivate' if emp.is_active else 'Activate' }}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🧑‍💼</div><p>No employees yet.</p><a href="{{ url_for('employees.create') }}" class="btn btn-primary">+ New Employee</a></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if employees.pages > 1 %}
+        <div class="pagination">
+            {% if employees.has_prev %}<a href="?page={{ employees.page - 1 }}&search={{ search }}">← Prev</a>{% endif %}
+            {% for p in employees.iter_pages() %}{% if p %}<a href="?page={{ p }}&search={{ search }}" class="{% if p == employees.page %}active{% endif %}">{{ p }}</a>{% endif %}{% endfor %}
+            {% if employees.has_next %}<a href="?page={{ employees.page + 1 }}&search={{ search }}">Next →</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
